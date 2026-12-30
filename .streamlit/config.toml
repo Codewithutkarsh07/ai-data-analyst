@@ -1,0 +1,28 @@
+[server]
+maxUploadSize = 25
+
+[client]
+showErrorDetails = "none"
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#4f46e5"
+backgroundColor = "#f5f5fc"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1e1b4b"
+borderColor = "#e4e4f2"
+showWidgetBorder = true
+baseRadius = "12px"
+font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+headingFont = "'Bricolage Grotesque':https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap"
+
+[theme.sidebar]
+backgroundColor = "#1e1b4b"
+secondaryBackgroundColor = "#2c2868"
+textColor = "#eeeefc"
+borderColor = "#46428a"
+primaryColor = "#f59e0b"

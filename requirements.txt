@@ -1,0 +1,8 @@
+streamlit>=1.55,<2
+pandas>=2.2,<3
+numpy>=1.26
+plotly>=6,<8
+openpyxl>=3.1
+xlsxwriter>=3.2
+groq>=1.0,<2
+requests>=2.31
