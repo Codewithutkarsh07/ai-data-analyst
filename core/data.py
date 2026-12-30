@@ -5,6 +5,7 @@ import csv
 import io
 import re
 import warnings
+import zipfile
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -12,6 +13,7 @@ import pandas as pd
 
 MAX_ROWS = 200_000
 MAX_COLS = 200
+MAX_UNZIPPED = 200 * 1024 * 1024
 BLANK = "(Blank)"
 
 NULL_TOKENS = {"", "na", "n/a", "nan", "null", "none", "-", "--", "#n/a", "#value!", "#div/0!", "#ref!"}
@@ -44,7 +46,15 @@ class Dataset:
 
 # ---------------------------------------------------------------- loading
 
+def check_xlsx(content: bytes) -> None:
+    """A small .xlsx can unpack into gigabytes and take the shared server down."""
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        if sum(item.file_size for item in archive.infolist()) > MAX_UNZIPPED:
+            raise ValueError("Excel file andar se bahut badi hai. Chhoti file ya CSV upload karein.")
+
+
 def excel_sheets(content: bytes) -> list[str]:
+    check_xlsx(content)
     with pd.ExcelFile(io.BytesIO(content), engine="openpyxl") as book:
         return list(book.sheet_names)
 
@@ -53,6 +63,7 @@ def read_file(content: bytes, filename: str, sheet: str | None = None) -> pd.Dat
     """Read raw cells. CSV values stay text so that codes like 00123 survive."""
     name = filename.lower()
     if name.endswith(".xlsx"):
+        check_xlsx(content)
         return pd.read_excel(io.BytesIO(content), sheet_name=sheet or 0, engine="openpyxl", nrows=MAX_ROWS + 1)
     if not name.endswith(".csv"):
         raise ValueError("Sirf .xlsx ya .csv file upload karein.")

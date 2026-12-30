@@ -1,6 +1,7 @@
 import io
 import json
 import unittest
+import zipfile
 from unittest import mock
 
 import openpyxl
@@ -173,6 +174,29 @@ class Agent(unittest.TestCase):
         outcome, _ = self.ask([query, ai.AIError("limit")])
         self.assertIn("limit", outcome["answer"])
         self.assertEqual(len(outcome["steps"]), 1)
+
+
+class Hostile(unittest.TestCase):
+    BAD = "</script><img src=x onerror=alert(1)>"
+
+    def test_huge_unpacked_excel_is_refused(self):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("xl/sharedStrings.xml", b"0" * (data.MAX_UNZIPPED + 1))
+        with self.assertRaisesRegex(ValueError, "badi"):
+            data.excel_sheets(buffer.getvalue())
+
+    def test_upload_text_stays_text_in_both_downloads(self):
+        frame = pd.DataFrame({"City": [self.BAD, "=1+1", "Delhi"] * 4, self.BAD: [1, 2, 3] * 4})
+        ds = data.clean(frame)
+        analysis = ai.rule_based(ds)
+        full = report.build(ds, ds.df, analysis)
+        page = to_html(ds.df, ds.df, analysis, ds.health, self.BAD, None, full["findings"]).decode()
+        self.assertNotIn("<img src=x", page)
+        book = openpyxl.load_workbook(io.BytesIO(build_workbook(ds, ds.df, analysis, "")))
+        sheet = book["Cleaned Data"]
+        cell = next(c for row in sheet.iter_rows() for c in row if c.value == "=1+1")
+        self.assertEqual(cell.data_type, "s")
 
 
 class Exports(unittest.TestCase):

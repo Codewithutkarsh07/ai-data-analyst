@@ -62,7 +62,7 @@ def spend_call(providers: list[dict]) -> None:
     st.session_state["ai_calls"] = used + 1
 
 
-@st.cache_data(max_entries=8, ttl=3600, show_spinner=False)
+@st.cache_data(max_entries=3, ttl=600, show_spinner=False)
 def load_upload(content: bytes, name: str, sheet: str | None, dedupe: bool) -> data.Dataset:
     return data.clean(data.read_file(content, name, sheet), dedupe)
 
@@ -98,7 +98,9 @@ with st.container(border=True):
         a, b = st.columns(2)
         a.button("📦 Inventory", on_click=pick_sample, args=("Inventory",), width="stretch")
         b.button("👥 HR", on_click=pick_sample, args=("HR",), width="stretch")
-    st.caption("App aapki file save nahi karta. AI chalu ho to data ka summary AI service ko jaata hai.")
+    st.caption("File disk par save nahi hoti. AI chalu karne par data ka summary aur 5 sample rows AI service "
+               "ko jaate hain. Aadhaar, PAN, bank ya customer ki niji jaankari wali file upload na karein. "
+               "Sirf wahi data daalein jiska aapko adhikar hai; results jaanch kar hi faisla lein.")
 
 
 with st.sidebar:
@@ -116,7 +118,8 @@ with st.sidebar:
         st.caption("Dhyan: Gemini aur OpenRouter ke free plan me bheja gaya data model training me use ho sakta hai.")
     # A visitor's own key replaces the shared ones, so their questions never use the owner's quota.
     providers = [p for p in providers if p["own"]] or providers
-    use_ai = st.toggle("AI analysis use karein", value=bool(providers), disabled=not providers,
+    # With the owner's key, a visitor has to switch AI on before anything leaves the app.
+    use_ai = st.toggle("AI analysis use karein", value=any(p["own"] for p in providers), disabled=not providers,
                        help="AI ko column names, types, summary stats, 5 sample rows aur calculate kiye hue totals "
                             "(jaise city-wise sales) jaate hain. Sensitive data ho to band rakhein.")
     dedupe = st.checkbox("Duplicate rows hata dein", value=False)

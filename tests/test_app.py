@@ -24,6 +24,8 @@ class App(unittest.TestCase):
             create.side_effect = [reply(report), advice, reply(query), final, advice]
             app = AppTest.from_file("../app.py", default_timeout=90).run()
             next(b for b in app.button if "Sales" in b.label).click().run()
+            self.assertEqual(create.call_count, 0)  # shared key: nothing is sent until the visitor opts in
+            app.toggle[0].set_value(True).run()
             self.assertFalse(app.exception)
             self.assertIn("Retail Sales Dashboard", [h.value for h in app.header])
             self.assertFalse(app.warning)
@@ -43,6 +45,7 @@ class App(unittest.TestCase):
             client.return_value.chat.completions.create.return_value = reply(["not", "an", "object"])
             app = AppTest.from_file("../app.py", default_timeout=90).run()
             next(b for b in app.button if b.label.endswith("HR")).click().run()
+            app.toggle[0].set_value(True).run()
             self.assertFalse(app.exception)
             self.assertTrue(app.warning)
             self.assertIn("HR", app.header[0].value)
